@@ -1,0 +1,76 @@
+{
+  "name": "@okhalanskyi/nestjs-inbox",
+  "version": "0.1.0",
+  "description": "Transactional Inbox and idempotent message consumer module for NestJS (SQS, NATS JetStream, Kafka & webhooks — PostgreSQL & Redis stores with lease fencing).",
+  "keywords": [
+    "nestjs",
+    "inbox",
+    "transactional-inbox",
+    "idempotent-consumer",
+    "deduplication",
+    "postgresql",
+    "redis",
+    "sqs",
+    "nats",
+    "kafka",
+    "distributed-systems",
+    "typescript"
+  ],
+  "homepage": "https://www.npmjs.com/package/@okhalanskyi/nestjs-inbox",
+  "bugs": {
+    "url": "https://github.com/OKhalanskyi/nestjs-inbox/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OKhalanskyi/nestjs-inbox.git"
+  },
+  "license": "MIT",
+  "author": "Oleh Khalanskyi",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "prepack": "npm run build",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "@nestjs/core": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "reflect-metadata": "^0.1.13 || ^0.2.0",
+    "rxjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/testing": "^11.0.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.10",
+    "pg": "^8.13.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
