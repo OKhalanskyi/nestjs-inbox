@@ -1,7 +1,9 @@
 import 'reflect-metadata';
+import { Injectable, SetMetadata } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { describe, expect, it } from 'vitest';
 import {
+  IdempotentConsumer,
   InboxMessageInProgressError,
   InboxModule,
   InboxService,
@@ -105,6 +107,46 @@ describe('InboxModule & InboxService.runOnce()', () => {
       async () => 'recovered',
     );
     expect(recovered).toEqual({ executed: true, result: 'recovered' });
+
+    await app.close();
+  });
+
+  it('deduplicates provider methods decorated with @IdempotentConsumer() and preserves metadata', async () => {
+    const CUSTOM_PATTERN_META = 'custom:event-pattern';
+
+    @Injectable()
+    class ShipmentsConsumer {
+      shipped: string[] = [];
+
+      @SetMetadata(CUSTOM_PATTERN_META, 'orders.paid')
+      @IdempotentConsumer({
+        consumer: 'shipments.dispatch',
+        messageId: (evt: { id: string; orderId: string }) => evt.id,
+      })
+      async handleOrderPaid(evt: { id: string; orderId: string }) {
+        this.shipped.push(evt.orderId);
+        return `shipped:${evt.orderId}`;
+      }
+    }
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [InboxModule.forRoot()],
+      providers: [ShipmentsConsumer],
+    }).compile();
+
+    const app = await moduleRef.init();
+    const consumer = app.get(ShipmentsConsumer);
+
+    expect(Reflect.getMetadata(CUSTOM_PATTERN_META, consumer.handleOrderPaid)).toBe(
+      'orders.paid',
+    );
+
+    const r1 = await consumer.handleOrderPaid({ id: 'evt_77', orderId: 'ord_77' });
+    const r2 = await consumer.handleOrderPaid({ id: 'evt_77', orderId: 'ord_77' });
+
+    expect(r1).toBe('shipped:ord_77');
+    expect(r2).toBeUndefined();
+    expect(consumer.shipped).toEqual(['ord_77']);
 
     await app.close();
   });

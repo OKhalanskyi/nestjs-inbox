@@ -1,5 +1,7 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
+import { MetadataScanner } from '@nestjs/core';
 import { INBOX_OPTIONS, INBOX_STORE } from './constants.js';
+import { InboxExplorer } from './inbox.explorer.js';
 import { InboxService } from './inbox.service.js';
 import type {
   InboxModuleAsyncOptions,
@@ -23,7 +25,9 @@ export class InboxModule {
           opts.store ?? new MemoryInboxStore(),
         inject: [INBOX_OPTIONS],
       },
+      MetadataScanner,
       InboxService,
+      InboxExplorer,
     ];
 
     return {
@@ -49,7 +53,9 @@ export class InboxModule {
           opts.store ?? new MemoryInboxStore(),
         inject: [INBOX_OPTIONS],
       },
+      MetadataScanner,
       InboxService,
+      InboxExplorer,
     ];
 
     return {

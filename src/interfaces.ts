@@ -67,6 +67,21 @@ export type RunOnceOutcome<TResult> =
   | { executed: true; result: TResult }
   | { executed: false; reason: 'duplicate_processed' };
 
+export interface IdempotentConsumerOptions<TArgs extends any[] = any[]> {
+  /**
+   * Logical consumer / handler group name. Defaults to `"${ClassName}.${methodName}"`.
+   */
+  consumer?: string;
+  /**
+   * Extracts the deterministic message/event ID from the method arguments.
+   */
+  messageId: (...args: TArgs) => string;
+  /** Optional visibility lease TTL override in milliseconds. */
+  leaseTtlMs?: number;
+  /** Optional processed retention TTL override in milliseconds. */
+  retentionTtlMs?: number;
+}
+
 export interface InboxModuleOptions {
   /** Backing persistence store (`PostgresInboxStore`, `RedisInboxStore`, or `MemoryInboxStore`). */
   store?: InboxStore<any>;

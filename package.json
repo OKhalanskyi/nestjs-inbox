@@ -1,6 +1,6 @@
 {
   "name": "@okhalanskyi/nestjs-inbox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Transactional Inbox and idempotent message consumer module for NestJS (SQS, NATS JetStream, Kafka & webhooks — PostgreSQL & Redis stores with lease fencing).",
   "keywords": [
     "nestjs",

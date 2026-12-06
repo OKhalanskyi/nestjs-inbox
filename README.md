@@ -117,6 +117,30 @@ export class BillingEventsConsumer {
 }
 ```
 
+## Declarative `@IdempotentConsumer()` Decorator
+
+For consumers where you do not need manual transaction composition (`commitWithTransaction`), decorate any `@Injectable()` provider or controller method with `@IdempotentConsumer()`:
+
+```ts
+import { Injectable } from '@nestjs/common';
+import { IdempotentConsumer } from '@okhalanskyi/nestjs-inbox';
+
+@Injectable()
+export class OrdersEventsConsumer {
+  @IdempotentConsumer({
+    consumer: 'orders.fulfill',
+    messageId: (event: { eventId: string; orderId: string }) => event.eventId,
+  })
+  async onOrderPaid(event: { eventId: string; orderId: string }) {
+    await this.fulfillmentService.ship(event.orderId);
+  }
+}
+```
+
+- First delivery executes `onOrderPaid` and marks `(consumer, messageId)` as `'processed'`.
+- Duplicate processed deliveries skip the method body and resolve `undefined` (safe to ACK).
+- Concurrent in-flight deliveries throw `InboxMessageInProgressError` (leave unacked).
+
 ## Redis Store Option
 
 For stateless workers where idempotency state lives in Redis (`ioredis`):
@@ -138,6 +162,12 @@ InboxModule.forRoot({
 | Already `processed` (unexpired) | Skips handler, returns `{ executed: false, reason: 'duplicate_processed' }` | **ACK** (idempotent duplicate) |
 | Active `in_progress` on another worker | Throws `InboxMessageInProgressError` | **NACK / Leave unacked** for visibility retry |
 | Handler throws an error | Releases `lockToken`-fenced claim and rethrows error | **NACK / Retry** |
+
+## Related Packages (NestJS Reliability Suite)
+
+- [`@okhalanskyi/nestjs-idempotency`](https://github.com/OKhalanskyi/nestjs-idempotency) — **Inbound HTTP layer:** Atomic `Idempotency-Key` request deduplication & response replay for Express and Fastify (Redis & PostgreSQL).
+- [`@okhalanskyi/nestjs-outbox`](https://github.com/OKhalanskyi/nestjs-outbox) — **Producer layer:** Transactional Outbox for NestJS & PostgreSQL (`FOR UPDATE SKIP LOCKED` relay, batch publishing, backoff & dead-lettering).
+- [`@okhalanskyi/nestjs-inbox`](https://github.com/OKhalanskyi/nestjs-inbox) — **Consumer layer:** Transactional Inbox & idempotent message consumer for SQS, NATS JetStream, Kafka, and webhooks.
 
 ## License
 
