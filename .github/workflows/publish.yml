@@ -28,6 +28,11 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          PKG_SPEC=$(node -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('./package.json', 'utf8')); console.log(p.name + '@' + p.version)")
+          if npm view "$PKG_SPEC" version >/dev/null 2>&1; then
+            echo "$PKG_SPEC is already published on npm; skipping."
+            exit 0
+          fi
           if [ -n "$NODE_AUTH_TOKEN" ]; then
             npm config set //registry.npmjs.org/:_authToken="$NODE_AUTH_TOKEN"
           fi
